@@ -1,6 +1,6 @@
 
 
-# artillery
+# artillery-demo
 
 Trying out Artillery with a very simple API
 
@@ -9,7 +9,7 @@ Trying out Artillery with a very simple API
 ### Installing
 
 -   Install git
--   Clone the repo: `git clone https://github.com/mbblake/artillery.git`
+-   Clone the repo: `git clone https://github.com/mbblake/artillery-demo.git`
 -   Install Node 20+
 -   Install NPM
 -   Install dependencies: `npm install`
