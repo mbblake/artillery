@@ -16,4 +16,4 @@ Trying out Artillery with a very simple API
 
 ### Running tests
 
--   Run all smoke tests: `npm run start-and-test`
+-   Run basic scenario: `npm run start-and-test`
