@@ -1,0 +1,8 @@
+{
+    "yaml.schemas": {
+        "https://www.artillery.io/schema.json": [
+            "file:///c%3A/Users/Matt/Desktop/JavaScript%20Stuff/artillery/tests/example-scenario.yml",
+            "file:///c%3A/Users/Matt/Desktop/JavaScript%20Stuff/artillery/tests/simple-scenario.yml"
+        ]
+    }
+}

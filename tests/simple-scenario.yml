@@ -1,0 +1,93 @@
+config:
+    target: http://localhost:3000
+    phases:
+        - duration: 5
+          arrivalRate: 1
+          rampTo: 5
+          name: Warm up phase
+        - duration: 5
+          arrivalRate: 5
+          rampTo: 10
+          name: Ramp up load
+        - duration: 5
+          arrivalRate: 10
+          rampTo: 20
+          name: Spike phase
+    plugins:
+        ensure:
+            thresholds:
+                - http.response_time.p99: 100
+                - http.response_time.p95: 75
+        apdex:
+            threshold: 100
+        metrics-by-endpoint: {}
+        expect:
+            reportFailuresAsErrors: true
+            outputFormat: prettyError
+scenarios:
+    - name: 'Create a new post, get it, update it, delete it, and confirm it is deleted'
+      flow:
+          - post:
+                url: '/posts'
+                json:
+                    title: 'A new test post'
+                    author: 'Johnny Truant'
+                capture:
+                    - json: '$.id'
+                      as: 'id'
+                    - json: '$.title'
+                      as: 'title'
+                    - json: '$.author'
+                      as: 'author'
+                expect:
+                    - statusCode: 201
+                    - hasHeader: 'content-type'
+                    - contentType: 'application/json'
+          - log: 'New post created with values: {{ id }}, {{ title }}, {{ author }}'
+          - get:
+                url: '/posts/{{ id }}'
+                expect:
+                    - statusCode: 200
+                    - hasHeader: 'content-type'
+                    - contentType: 'application/json'
+                    - hasProperty: 'id'
+                    - hasProperty: 'title'
+                    - hasProperty: 'author'
+          - put:
+                url: '/posts/{{ id }}'
+                json:
+                    title: '{{ title }} {{ id }}'
+                    author: '{{ author }} {{ id }}'
+                capture:
+                    - json: '$.title'
+                      as: 'newTitle'
+                    - json: '$.author'
+                      as: 'newAuthor'
+                expect:
+                    - statusCode: 200
+                    - hasHeader: 'content-type'
+                    - contentType: 'application/json'
+                    - hasProperty: 'id'
+                    - hasProperty: 'title'
+                    - hasProperty: 'author'
+                    - equals:
+                          - '{{ newTitle}}'
+                          - '{{ title }} {{ id }}'
+                    - equals:
+                          - '{{ newAuthor}}'
+                          - '{{ author }} {{ id }}'
+          - log: 'Updated post with ID {{ id }}: {{ newTitle }}, {{ newAuthor}}'
+          - delete:
+                url: '/posts/{{ id }}'
+                expect:
+                    - statusCode: 200
+                    - hasHeader: 'content-type'
+                    - contentType: 'application/json'
+          - log: 'Deleted post with ID {{ id }}'
+          - get:
+                url: '/posts/{{ id }}'
+                expect:
+                    - statusCode: 404
+                    - hasHeader: 'content-type'
+                    - contentType: 'text/plain; charset=utf-8'
+          - log: 'Checked for deleted post'
